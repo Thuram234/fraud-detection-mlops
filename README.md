@@ -1,6 +1,6 @@
 # fraud-detection-mlops
 Détection de fraude bancaire — pipeline MLOps complet
-amelioration-cors
+<<<<<<< amelioration-cors
 
 ## Configuration CORS
 
@@ -18,7 +18,7 @@ Plusieurs origines peuvent être renseignées, par exemple :
 ```powershell
 $env:CORS_ORIGINS = "https://mon-frontend.example.com,http://localhost:5173"
 ```
-
+=======
 Equipe :
 * 1781 H-F / RAZAFINDRASATA Nico Philibert Papin / IG gr02 / PapinPhilibertpapin-dev .
-main
+>>>>>>> main
