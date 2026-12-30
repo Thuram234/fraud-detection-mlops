@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 import joblib
 import numpy as np
 import pandas as pd
@@ -11,19 +11,10 @@ model = joblib.load("models/model.pkl")
 
 app = FastAPI(title="Fraud Detection API")
 
-cors_origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000,"
-        "http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
-]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,
+    allow_origins=["*"],  # en dev : tout autoriser ; en prod, on pourrait restreindre à l'URL exacte du frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,7 +26,7 @@ os.makedirs("logs", exist_ok=True)
 
 
 class Transaction(BaseModel):
-    Time: float = Field(ge=0)
+    Time: float
     V1: float
     V2: float
     V3: float
@@ -64,7 +55,7 @@ class Transaction(BaseModel):
     V26: float
     V27: float
     V28: float
-    Amount: float = Field(ge=0)
+    Amount: float
 
 
 @app.get("/")
