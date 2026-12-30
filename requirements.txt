@@ -1,8 +1,8 @@
 fastapi
 uvicorn
 pydantic
-scikit-learn
+scikit-learn==1.6.1
 joblib
 numpy
-pandas
+pandas<3
 evidently

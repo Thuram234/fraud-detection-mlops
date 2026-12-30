@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import joblib
 import numpy as np
 import pandas as pd
@@ -35,7 +35,7 @@ os.makedirs("logs", exist_ok=True)
 
 
 class Transaction(BaseModel):
-    Time: float
+    Time: float = Field(ge=0)
     V1: float
     V2: float
     V3: float
@@ -64,7 +64,7 @@ class Transaction(BaseModel):
     V26: float
     V27: float
     V28: float
-    Amount: float
+    Amount: float = Field(ge=0)
 
 
 @app.get("/")

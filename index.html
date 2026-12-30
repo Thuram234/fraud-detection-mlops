@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection | MLOps Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #111827;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: block;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar a:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .stat-card, .panel {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .risk-result {
+            display: none;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <aside class="col-md-2 sidebar p-4">
+            <h4 class="mb-4">🛡 FraudGuard</h4>
+
+            <a href="#dashboard">Dashboard</a>
+            <a href="#transaction">Transaction Analysis</a>
+            <a href="#monitoring">Monitoring</a>
+
+            <hr>
+            <small class="text-secondary">
+                Fraud Detection MLOps
+            </small>
+        </aside>
+
+        <!-- Main content -->
+        <main class="col-md-10 p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold">Fraud Detection Dashboard</h2>
+                    <p class="text-secondary mb-0">
+                        Intelligent banking transaction monitoring
+                    </p>
+                </div>
+
+                <span class="badge text-bg-success p-2" id="apiStatus">
+                    Checking API...
+                </span>
+            </div>
+
+            <!-- Statistics -->
+            <section id="dashboard" class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <p class="text-secondary mb-1">Total Predictions</p>
+                        <div class="stat-value" id="totalPredictions">--</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <p class="text-secondary mb-1">API Status</p>
+                        <div class="stat-value text-success" id="apiValue">--</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <p class="text-secondary mb-1">ML Model</p>
+                        <div class="stat-value text-primary">Active*</div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Transaction form -->
+            <section id="transaction" class="panel mb-4">
+
+                <h4 class="fw-bold mb-2">Transaction Analysis</h4>
+
+                <p class="text-secondary">
+                    Enter transaction information to evaluate its fraud risk.
+                </p>
+
+                <form id="transactionForm">
+
+                    <div class="row g-3" id="featureFields"></div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary px-4" id="predictButton">
+                            Analyze Transaction
+                        </button>
+
+                        <button type="reset" class="btn btn-outline-secondary ms-2">
+                            Reset
+                        </button>
+                    </div>
+
+                </form>
+
+                <!-- Prediction result -->
+                <div id="result" class="risk-result mt-4">
+                    <h5 class="fw-bold">Prediction Result</h5>
+                    <p id="predictionText" class="mb-1"></p>
+                    <p id="probabilityText" class="mb-1"></p>
+                    <p id="riskText" class="mb-0"></p>
+                </div>
+
+                <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
+
+            </section>
+
+            <!-- Monitoring -->
+            <section id="monitoring" class="panel">
+
+                <h4 class="fw-bold">Model Monitoring</h4>
+
+                <p class="text-secondary">
+                    Monitor prediction activity and inspect data drift.
+                </p>
+
+                <button class="btn btn-outline-primary" onclick="refreshMonitoring()">
+                    Refresh Statistics
+                </button>
+
+                <a href="http://127.0.0.1:8000/monitoring/drift-report"
+                   target="_blank"
+                   class="btn btn-outline-dark ms-2">
+                    View Drift Report
+                </a>
+
+                <p class="mt-3 text-secondary small" id="monitoringMessage">
+                    Monitoring information will appear here.
+                </p>
+
+            </section>
+
+            <footer class="text-center text-secondary mt-5 small">
+                Fraud Detection MLOps Dashboard
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+
+    // Generate the 30 model input fields.
+    const fields = ["Time"];
+
+    for (let i = 1; i <= 28; i++) {
+        fields.push(`V${i}`);
+    }
+
+    fields.push("Amount");
+
+    const featureContainer = document.getElementById("featureFields");
+
+    fields.forEach(field => {
+        const column = document.createElement("div");
+        column.className = "col-md-3";
+
+        column.innerHTML = `
+            <label class="form-label fw-semibold">${field}</label>
+            <input
+                type="number"
+                step="any"
+                class="form-control"
+                name="${field}"
+                value="0"
+                required
+            >
+        `;
+
+        featureContainer.appendChild(column);
+    });
+
+    // Check API availability.
+    async function checkAPI() {
+        try {
+            const response = await fetch(`${API_URL}/`);
+
+            if (!response.ok) {
+                throw new Error("API unavailable");
+            }
+
+            document.getElementById("apiStatus").textContent = "API Online";
+            document.getElementById("apiValue").textContent = "Online";
+
+        } catch (error) {
+            document.getElementById("apiStatus").textContent = "API Offline";
+            document.getElementById("apiStatus").className =
+                "badge text-bg-danger p-2";
+
+            document.getElementById("apiValue").textContent = "Offline";
+        }
+    }
+
+    // Refresh monitoring statistics.
+    async function refreshMonitoring() {
+        try {
+            const response = await fetch(`${API_URL}/monitoring/status`);
+
+            if (!response.ok) {
+                throw new Error("Monitoring request failed");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("totalPredictions").textContent =
+                data.total_predictions_logged;
+
+            document.getElementById("monitoringMessage").textContent =
+                `${data.total_predictions_logged} predictions recorded successfully.`;
+
+        } catch (error) {
+            document.getElementById("monitoringMessage").textContent =
+                "Unable to retrieve monitoring information. Check the API.";
+        }
+    }
+
+    // Submit a transaction for prediction.
+    document.getElementById("transactionForm")
+        .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const button = document.getElementById("predictButton");
+        const result = document.getElementById("result");
+        const errorBox = document.getElementById("errorMessage");
+
+        button.disabled = true;
+        button.textContent = "Analyzing...";
+        result.style.display = "none";
+        errorBox.classList.add("d-none");
+
+        try {
+            const formData = new FormData(this);
+            const transaction = {};
+
+            fields.forEach(field => {
+                transaction[field] = Number(formData.get(field));
+            });
+
+            const response = await fetch(`${API_URL}/predict`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(transaction)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API error: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            const probability = (data.fraud_probability * 100).toFixed(2);
+
+            document.getElementById("predictionText").textContent =
+                data.is_fraud ? "⚠ Fraud detected" : "✓ No fraud detected";
+
+            document.getElementById("probabilityText").textContent =
+                `Fraud probability: ${probability}%`;
+
+            document.getElementById("riskText").textContent =
+                `Risk level: ${data.risk_level.toUpperCase()}`;
+
+            result.className = "risk-result mt-4 alert " +
+                (data.is_fraud ? "alert-danger" : "alert-success");
+
+            result.style.display = "block";
+
+            await refreshMonitoring();
+
+        } catch (error) {
+            errorBox.textContent =
+                "Prediction failed: " + error.message;
+
+            errorBox.classList.remove("d-none");
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Analyze Transaction";
+        }
+    });
+
+    // Initial dashboard loading.
+    checkAPI();
+    refreshMonitoring();
+
+    // Update API status and monitoring periodically.
+    setInterval(checkAPI, 15000);
+    setInterval(refreshMonitoring, 30000);
+
+</script>
+
+</body>
+</html>

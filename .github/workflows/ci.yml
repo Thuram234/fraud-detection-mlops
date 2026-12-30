@@ -1,8 +1,10 @@
 name: CI - Build and Test
 
-# Déclenche ce workflow à chaque push sur la branche main
+# Déclenche ce workflow sur les push et pull requests vers main
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 jobs:
@@ -20,14 +22,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Étape 3 : installe les dépendances
+      # Étape 3 : installe les dépendances de l'API et des tests
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-dev.txt
 
-      # Étape 4 : vérifie que l'API démarre sans erreur (test basique)
-      - name: Test API import
-        run: python -c "from main import app; print('API importée avec succès')"
+      # Étape 4 : exécute les tests de l'API
+      - name: Run API tests
+        run: python -m pytest
 
-      # Étape 5 : construit l'image Docker (vérifie que le Dockerfile fonctionne)
+      # Étape 5 : construit l'image Docker
       - name: Build Docker image
         run: docker build -t fraud-detection-api .
