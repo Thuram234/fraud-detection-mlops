@@ -1,10 +1,10 @@
 # Groupes 28
-1812 H-F NOMENJANAHARY Turamgabriela
-1731 H-F ANDRIANIAINA Fehizoro Zaka François
-1781 H-F RAZAFINDRASATA Nico Philibert Papin
-1769 H-F TOMBOZARA Jerry
-1815 H-F RAZAFIMAMPIANDRA Fy Nachariah
-1788 H-F RAKOTOMALALA Mirana Nancy
+- 1812 H-F NOMENJANAHARY Turamgabriela
+- 1731 H-F ANDRIANIAINA Fehizoro Zaka François
+- 1781 H-F RAZAFINDRASATA Nico Philibert Papin
+- 1769 H-F TOMBOZARA Jerry
+- 1815 H-F RAZAFIMAMPIANDRA Fy Nachariah
+- 1788 H-F RAKOTOMALALA Mirana Nancy
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
